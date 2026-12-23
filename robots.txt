@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://fabriciotim.github.io/sitemap.xml
