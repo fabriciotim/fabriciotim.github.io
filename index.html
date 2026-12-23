@@ -22,8 +22,8 @@ nav{position:sticky;top:0;z-index:10;background:rgba(250,249,246,.97);display:fl
 .links{display:flex;gap:22px;font-size:13px;letter-spacing:.1em;text-transform:uppercase}
 .links a{color:var(--graf);text-decoration:none;padding:10px 4px}
 .links a.aluno{border:1.5px solid var(--taupe);border-radius:999px;padding:8px 16px}
-.menu-overlay{display:none;position:fixed;inset:0;background:rgba(41,41,41,.25);z-index:9}
 .menu-btn{display:none;background:none;border:1px solid var(--taupe);border-radius:8px;padding:8px 14px;font-size:14px}
+.menu-overlay{display:none;position:fixed;inset:0;background:rgba(41,41,41,.25);z-index:9}
 section{padding:64px 24px}
 .wrap{max-width:1120px;margin:auto}
 .areia{background:var(--areia)}
@@ -49,7 +49,10 @@ details{border-top:1px solid var(--areia);padding:16px 0}summary{font-weight:600
  .hero{grid-template-columns:1fr;gap:28px} h1{font-size:38px} h2{font-size:30px}
  .photo{min-height:320px} section{padding:48px 20px} .btn{display:block;text-align:center;margin-right:0}
 }
-a:focus,button:focus,summary:focus{outline:2px solid var(--taupe);outline-offset:2px}.photo svg{width:100%;max-width:460px;height:auto;display:block}</style></head><body>
+a:focus,button:focus,summary:focus{outline:2px solid var(--taupe);outline-offset:2px}.photo svg{width:100%;max-width:460px;height:auto;display:block}.central-card{background:var(--areia);padding:48px;border-top:4px solid var(--taupe)}
+.central-card h2{max-width:640px}
+.central-note{font-size:14px;color:var(--mut);margin:14px 0 0}
+@media(max-width:760px){.central-card{padding:36px 24px}}</style></head><body>
 <div class="menu-overlay" onclick="document.querySelector('.links').classList.remove('open');this.classList.remove('open')"></div>
 <nav><a class="brand" href="#inicio" style="color:var(--graf);text-decoration:none">FABRÍCIO TIM</a>
 <button class="menu-btn" onclick="document.querySelector('.links').classList.toggle('open');document.querySelector('.menu-overlay').classList.toggle('open')">Menu</button>
@@ -107,6 +110,11 @@ a:focus,button:focus,summary:focus{outline:2px solid var(--taupe);outline-offset
 <details><summary>Qual é a diferença entre atendimento presencial e consultoria online?</summary><p>No presencial, acompanho você de perto em cada sessão, com orientação técnica e ajustes em tempo real. Na consultoria online, você recebe o planejamento individualizado, monitoramento da evolução e ajustes periódicos, com flexibilidade para treinar onde estiver.</p></details>
 <details><summary>Como são definidos os planos e investimentos?</summary><p>O investimento é definido conforme a modalidade, a frequência semanal e a região de atendimento. As condições são apresentadas individualmente após o primeiro contato.</p></details>
 </div></section>
+<section id="central"><div class="wrap"><div class="central-card"><p class="kicker">Central de Atendimento</p><h2>Informações ao seu alcance</h2>
+<p>Consulte os planos, termos de adesão, condições gerais e esclareça suas dúvidas com o auxílio da inteligência artificial.</p>
+<a class="btn alt" href="https://notebook.google.com/notebook/1273511b-1686-4597-a596-261ca2c85eeb" target="_blank" rel="noopener">Acessar a Central</a>
+<p class="central-note">Requer uma conta Google. As respostas são informativas e podem conter imprecisões. Prevalecem as condições contratadas. Para atendimento individualizado, fale comigo pelo <a href="https://wa.me/5531991623223?text=Ol%C3%A1%2C%20Fabr%C3%ADcio%21%20Conheci%20seu%20trabalho%20pelo%20site%20e%20gostaria%20de%20saber%20mais%20sobre%20as%20modalidades%20de%20atendimento." style="color:var(--taupe);text-decoration:underline">WhatsApp</a>.</p>
+</div></div></section>
 <section class="areia"><div class="wrap"><div style="max-width:340px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="82 104 288 162" width="100%" role="img" aria-labelledby="title">
 <title id="title">tim — Fabrício Tim</title>
 
