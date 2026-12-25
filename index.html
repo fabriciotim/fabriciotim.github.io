@@ -90,6 +90,24 @@ section.atendimento-final{padding-bottom:0;overflow:hidden}
  section.atendimento-final{padding:56px 24px 0}
  .atendimento-final .institutional-banner>div:first-child{padding-bottom:56px}
 }
+</style><style>/* Refinamento v4 — desktop centrado, mobile sem sobreposição do cabeçalho, tablet preservado */
+@media(min-width:901px){
+ section.atendimento-final{padding-top:0}
+ .atendimento-final .institutional-banner{align-items:stretch}
+ .atendimento-final .institutional-banner>div:first-child{align-self:center;padding:48px 0}
+ .atendimento-final figure.atendimento-foto{align-self:end}
+}
+@media(max-width:760px){
+ section.atendimento-final{padding-top:92px;scroll-margin-top:72px}
+}
+</style><style>/* Ajustes finais v5 — desktop foto -8%, mobile respiro reduzido, tablet preservado */
+@media(min-width:901px){
+ .atendimento-final .institutional-banner{min-height:658px}
+ .atendimento-final figure.atendimento-foto{width:92%;justify-self:center;align-self:end}
+}
+@media(max-width:760px){
+ section.atendimento-final{padding-top:44px}
+}
 </style></head><body>
 <div class="menu-overlay" onclick="document.querySelector('.links').classList.remove('open');this.classList.remove('open')"></div>
 <nav><a class="brand" href="#inicio" style="color:var(--graf);text-decoration:none">FABRÍCIO TIM</a>
