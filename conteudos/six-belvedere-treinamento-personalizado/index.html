@@ -33,6 +33,21 @@ section.atendimento-final{padding-bottom:0}
 .atendimento-final figure.atendimento-foto{align-self:end;line-height:0}
 @media(min-width:761px) and (max-width:900px){#sobre .sobre-grid>div:first-child{padding-bottom:44px}}
 @media(max-width:760px){#sobre .sobre-grid>div:first-child{padding-bottom:0}}
+</style><style>/* TIM — DIMENSIONAMENTO FOTOGRÁFICO EDITORIAL (2026-12-25)
+Preservar o enquadramento não significa ampliar a fotografia. Foto institucional/Sobre/atendimento:
+mobile limitada a 65% da largura disponível (faixa aprovada 60–70%), centralizada, margens laterais
+generosas e espaço negativo; tablet e desktop proporcionais a 84% da coluna. Recorte oficial v5/opção 2
+integral, sem zoom, distorção, abdômen ou lombar; integração ao fundo e ancoragem à base preservadas.
+Miniatura de autor permanece no padrão aprovado (56px mobile / 64px demais). */
+.sobre-photo,.institutional-banner figure{justify-self:center;align-self:end}
+@media(max-width:760px){
+ .sobre-photo,.institutional-banner figure,.atendimento-final figure.atendimento-foto{width:65%!important;max-width:300px;margin-left:auto!important;margin-right:auto!important;justify-self:center;align-self:end}
+ .sobre-photo img,.institutional-banner figure img{width:100%!important;height:auto!important;max-height:none!important}
+}
+@media(min-width:761px){
+ .sobre-photo,.institutional-banner figure,.atendimento-final figure.atendimento-foto{width:84%!important;margin-left:auto!important;margin-right:auto!important;justify-self:center;align-self:end}
+ .sobre-photo img,.institutional-banner figure img{width:100%!important;height:auto!important;max-height:none!important}
+}
 </style></head><body>
 <nav><a href="https://fabriciotim.github.io/" aria-label="Fabrício Tim — início"><svg class="logo" aria-label="tim" xmlns="http://www.w3.org/2000/svg" viewBox="82 104 288 162" width="1152" height="648" role="img" aria-labelledby="title">
 <title id="title">tim — Fabrício Tim</title>
