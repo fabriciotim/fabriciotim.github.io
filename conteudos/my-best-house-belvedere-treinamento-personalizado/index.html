@@ -16,6 +16,23 @@ Sobre: opção 2 integral, sem object-fit:cover. Proibido enquadramento amplo or
 .sobre-photo img,.institutional-banner figure img{object-fit:contain!important;object-position:center bottom!important;aspect-ratio:auto!important;height:auto!important;max-height:620px;background:#E6DED1}
 .institutional-banner figure{display:flex;justify-content:center}.institutional-banner figure img{width:auto!important;max-width:100%}
 @media(max-width:760px){.sobre-photo,.institutional-banner figure{width:100%!important}.sobre-photo img,.institutional-banner figure img{max-height:520px}}
+</style><style>/* TIM — ANCORAGEM FOTOGRÁFICA OBRIGATÓRIA (2026-12-25)
+Toda fotografia fica ancorada à base inferior da sua seção (fotos institucionais/Sobre/atendimento)
+ou do seu container (miniatura circular no bloco de autoria), sem espaço inferior sob a imagem.
+Respiro inferior pertence apenas à coluna de texto, nunca abaixo da fotografia. */
+figure{margin-bottom:0}
+figure img{display:block;margin-bottom:0}
+.author-byline{align-items:flex-end}
+.author-byline .author-thumb{align-self:flex-end;margin-bottom:0}
+section#sobre{padding-bottom:0}
+#sobre .sobre-grid{align-items:end}
+#sobre .sobre-grid>div:first-child{padding-bottom:64px}
+#sobre figure.sobre-photo{align-self:end;line-height:0}
+section.atendimento-final{padding-bottom:0}
+.atendimento-final .institutional-banner{align-items:end}
+.atendimento-final figure.atendimento-foto{align-self:end;line-height:0}
+@media(min-width:761px) and (max-width:900px){#sobre .sobre-grid>div:first-child{padding-bottom:44px}}
+@media(max-width:760px){#sobre .sobre-grid>div:first-child{padding-bottom:0}}
 </style></head><body>
 <nav><a href="https://fabriciotim.github.io/" aria-label="Fabrício Tim — início"><svg class="logo" aria-label="tim" xmlns="http://www.w3.org/2000/svg" viewBox="82 104 288 162" width="1152" height="648" role="img" aria-labelledby="title">
 <title id="title">tim — Fabrício Tim</title>
