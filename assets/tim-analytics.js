@@ -1,0 +1,323 @@
+/* Fabrício Tim — consentimento + GTM (produção preparada, NÃO publicado)
+   GTM só é injetado após aceite; sem noscript; GA4 vive no contêiner.
+   Consent mode básico: analytics só carrega após aceite expresso.
+   Publicidade/remarketing: sempre negados. Nenhum dado pessoal em eventos. */
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  if (root) root.TimConsent = api;
+})(typeof window !== 'undefined' ? window : null, function () {
+  'use strict';
+  var VERSION = '1.0';
+  var STORAGE_KEY = 'tim_consentimento';
+  var MAX_AGE_DAYS = 180; // 6 meses
+
+  function createRecord(analytics, now) {
+    var d = now ? new Date(now) : new Date();
+    return {
+      versao: VERSION,
+      analytics: analytics === true,
+      registradoEm: d.toISOString(),
+      expiraEm: new Date(d.getTime() + MAX_AGE_DAYS * 864e5).toISOString()
+    };
+  }
+  function parseRecord(raw, now) {
+    if (!raw) return null;
+    try {
+      var r = typeof raw === 'string' ? JSON.parse(raw) : raw;
+      if (!r || r.versao !== VERSION || typeof r.analytics !== 'boolean') return null;
+      if (r.expiraEm && new Date(r.expiraEm) <= (now ? new Date(now) : new Date())) return null;
+      return r;
+    } catch (e) { return null; }
+  }
+  function consentSignals(record) {
+    return {
+      analytics_storage: record && record.analytics ? 'granted' : 'denied',
+      ad_storage: 'denied',
+      ad_user_data: 'denied',
+      ad_personalization: 'denied'
+    };
+  }
+  /* Gerenciador testável: storage/loadAnalytics/deleteAnalyticsCookies injetáveis. */
+  function createManager(env) {
+    var record = parseRecord(env.storage.read(), env.now);
+    var loaded = false;
+    function apply() {
+      var signals = consentSignals(record);
+      if (env.onSignals) env.onSignals(signals, record);
+      if (record && record.analytics && !loaded) { loaded = true; env.loadAnalytics(); }
+      if (record && !record.analytics) { loaded = false; if (env.deleteAnalyticsCookies) env.deleteAnalyticsCookies(); }
+      return signals;
+    }
+    function save(analytics) {
+      record = createRecord(analytics, env.now);
+      env.storage.write(JSON.stringify(record));
+      return apply();
+    }
+    return {
+      init: function () { var s = apply(); return { needsChoice: !record, record: record, signals: s }; },
+      accept: function () { return save(true); },
+      reject: function () { return save(false); },
+      savePreferences: function (analytics) { return save(analytics === true); },
+      revoke: function () { return save(false); },
+      getRecord: function () { return record; },
+      analyticsAllowed: function () { return !!(record && record.analytics); },
+      /* Evento categórico por allowlist fechada. Nunca lê href, Click URL,
+         Click Text, telefone, mensagem, nome ou e-mail. Valores fora dos
+         enums são substituídos; pagina_origem perde query/hash e PII. */
+      track: function (name, params) {
+        if (!this.analyticsAllowed()) return null;
+        var events = ['whatsapp_click', 'central_click', 'area_aluno_click', 'social_click'];
+        if (events.indexOf(name) < 0) return null;
+        params = params || {};
+        var pick = function (value, allowed, fallback) {
+          value = String(value || '').toLowerCase().trim();
+          return allowed.indexOf(value) >= 0 ? value : fallback;
+        };
+        var path = String(params.pagina_origem || '/').split(/[?#]/)[0]
+          .replace(/[^\s/@]+@[^\s/@]+\.[^\s/@]+/g, '[removido]')
+          .replace(/\+?\d[\d\s().-]{7,}\d/g, '[removido]')
+          .replace(/[^A-Za-z0-9\-_\/.\[\]]/g, '-').slice(0, 120);
+        if (path.charAt(0) !== '/') path = '/' + path;
+        var clean = {
+          pagina_origem: path,
+          local_botao: pick(params.local_botao,
+            ['hero', 'secao_atendimento', 'rodape', 'flutuante', 'artigo', 'menu', 'geral'], 'geral')
+        };
+        if (name === 'whatsapp_click') {
+          clean.modalidade = pick(params.modalidade,
+            ['presencial', 'online', 'geral'], 'geral');
+          clean.link_host = pick(params.link_host, ['wa.me', 'api.whatsapp.com'], 'wa.me');
+        }
+        if (name === 'social_click') {
+          clean.rede = pick(params.rede, ['instagram', 'facebook', 'threads'], null);
+          if (!clean.rede) return null;
+        }
+        var ev = { event: name, params: clean };
+        if (env.onEvent) env.onEvent(ev);
+        return ev;
+      }
+    };
+  }
+
+
+  /* ---------- Cola de produção: consent default + GTM + cliques ---------- */
+  var GTM_ID = 'GTM-N4NX7DJ3';
+  var gtmInjected = false;
+  function consentDefault(win) {
+    win = win || (typeof window !== 'undefined' ? window : null);
+    if (!win) return;
+    win.dataLayer = win.dataLayer || [];
+    if (typeof win.gtag !== 'function') {
+      win.gtag = function () { win.dataLayer.push(arguments); };
+    }
+    if (!win.__timConsentDefault) {
+      win.__timConsentDefault = true;
+      win.gtag('consent', 'default', {
+        analytics_storage: 'denied', ad_storage: 'denied',
+        ad_user_data: 'denied', ad_personalization: 'denied',
+        functionality_storage: 'denied', personalization_storage: 'denied',
+        security_storage: 'granted', wait_for_update: 500
+      });
+      win.gtag('set', 'ads_data_redaction', true);
+      win.gtag('set', 'url_passthrough', false);
+    }
+  }
+  function loadGtmOnce(doc, win) {
+    doc = doc || (typeof document !== 'undefined' ? document : null);
+    win = win || (typeof window !== 'undefined' ? window : null);
+    if (!doc || !win || gtmInjected || win.__timGtmCarregado) return false;
+    gtmInjected = true; win.__timGtmCarregado = true;
+    consentDefault(win);
+    win.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+    var s = doc.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtm.js?id=' + GTM_ID;
+    s.setAttribute('data-tim-gtm', GTM_ID);
+    (doc.head || doc.documentElement).appendChild(s);
+    return true;
+  }
+  var clickListenerInstalled = false;
+  function installClickTracking(doc, win) {
+    doc = doc || document; win = win || window;
+    if (clickListenerInstalled) return false;
+    clickListenerInstalled = true;
+    var names = { whatsapp: 'whatsapp_click', central: 'central_click',
+      area_aluno: 'area_aluno_click', social: 'social_click' };
+    doc.addEventListener('click', function (e) {
+      var a = e.target && e.target.closest ? e.target.closest('[data-track]') : null;
+      if (!a || !manager) return;
+      var name = names[a.getAttribute('data-track')];
+      if (!name) return;
+      var host = '';
+      try { host = new URL(a.href).hostname; } catch (err) { host = ''; }
+      manager.track(name, {
+        pagina_origem: win.location ? win.location.pathname : '/',
+        local_botao: a.getAttribute('data-local') || 'geral',
+        modalidade: a.getAttribute('data-modalidade') || 'geral',
+        rede: a.getAttribute('data-rede') || '',
+        link_host: host
+      });
+    });
+    return true;
+  }
+
+  /* ---------- Camada de navegador (banner + preferências) ---------- */
+  function browserStorage() {
+    return {
+      read: function () {
+        var m = document.cookie.match(/(?:^|;\s*)tim_consentimento=([^;]*)/);
+        if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return null; } }
+        return null;
+      },
+      write: function (v) {
+        var secure = location.protocol === 'https:' ? '; Secure' : '';
+        document.cookie = STORAGE_KEY + '=' + encodeURIComponent(v) +
+          '; Max-Age=' + (MAX_AGE_DAYS * 86400) + '; Path=/; SameSite=Lax' + secure;
+      },
+      clear: function () {
+        document.cookie = STORAGE_KEY + '=; Max-Age=0; Path=/; SameSite=Lax';
+      }
+    };
+  }
+  function deleteGaCookies() {
+    document.cookie.split(';').forEach(function (c) {
+      var name = c.split('=')[0].trim();
+      if (/^_ga/.test(name)) {
+        var host = location.hostname;
+        [host, '.' + host, ''].forEach(function (d) {
+          document.cookie = name + '=; Max-Age=0; Path=/' + (d ? '; Domain=' + d : '');
+        });
+      }
+    });
+  }
+
+  var manager = null, lastFocus = null;
+  function initBrowser(opts) {
+    opts = opts || {};
+    if (manager) return manager;
+    consentDefault(window);
+    window.dataLayer = window.dataLayer || [];
+    manager = createManager({
+      storage: browserStorage(),
+      loadAnalytics: opts.loadAnalytics || function () { loadGtmOnce(); },
+      deleteAnalyticsCookies: deleteGaCookies,
+      onSignals: function (signals, record) {
+        window.dataLayer.push(Object.assign({ event: 'tim_consent_update' }, signals));
+        if (typeof window.gtag === 'function') window.gtag('consent', 'update', signals);
+        document.documentElement.setAttribute('data-tim-consent',
+          record ? (record.analytics ? 'aceito' : 'recusado') : 'pendente');
+        if (opts.onChange) opts.onChange(record, signals);
+      },
+      onEvent: opts.onEvent || function (ev) { window.dataLayer.push(ev); }
+    });
+    buildUi(opts);
+    installClickTracking(document, window);
+    var state = manager.init();
+    if (state.needsChoice) showBanner();
+    return manager;
+  }
+  function el(html) { var t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; }
+  function buildUi(opts) {
+    if (document.getElementById('tim-banner')) return;
+    var policy = opts.policyUrl || '/politica-de-privacidade/';
+    var banner = el(
+      '<div id="tim-banner" class="tim-banner" role="region" aria-label="Consentimento de cookies" hidden>' +
+      '<div class="tim-banner__texto"><h2>Sua privacidade</h2>' +
+      '<p>Cookies de medição (Google Analytics) <strong>só com o seu consentimento</strong>. ' +
+      'Sem publicidade. Recusar não limita a navegação.</p></div>' +
+      '<div class="tim-banner__acoes">' +
+      '<button type="button" class="tim-btn" data-tim="accept">Aceitar</button>' +
+      '<button type="button" class="tim-btn" data-tim="reject">Recusar</button>' +
+      '</div>' +
+      '<div class="tim-banner__links">' +
+      '<button type="button" class="tim-btn tim-btn--texto" data-tim="prefs">Preferências</button>' +
+      '<span aria-hidden="true">·</span>' +
+      '<a href="' + policy + '" data-tim-policy>Política de Privacidade</a>' +
+      '</div></div>');
+    var dialog = el(
+      '<div id="tim-prefs" class="tim-prefs" hidden><div class="tim-prefs__fundo" data-tim="close"></div>' +
+      '<div class="tim-prefs__caixa" role="dialog" aria-modal="true" aria-labelledby="tim-prefs-titulo">' +
+      '<h2 id="tim-prefs-titulo">Preferências de cookies</h2>' +
+      '<p>Você pode rever ou retirar o seu consentimento a qualquer momento, sem custo e sem prejuízo da navegação.</p>' +
+      '<div class="tim-pref"><div><strong>Essenciais</strong><span>Funcionamento do site e registro da sua escolha. Sempre ativos.</span></div>' +
+      '<label class="tim-switch"><input type="checkbox" checked disabled aria-label="Cookies essenciais, sempre ativos"><span></span></label></div>' +
+      '<div class="tim-pref"><div><strong>Medição (analytics)</strong><span>Google Analytics: visitas, páginas e cliques categóricos. Desligado por padrão.</span></div>' +
+      '<label class="tim-switch"><input type="checkbox" id="tim-pref-analytics" aria-label="Cookies de medição"><span></span></label></div>' +
+      '<div class="tim-prefs__acoes">' +
+      '<button type="button" class="tim-btn" data-tim="save">Salvar preferências</button>' +
+      '<button type="button" class="tim-btn" data-tim="accept">Aceitar</button>' +
+      '<button type="button" class="tim-btn" data-tim="reject">Recusar</button>' +
+      '<button type="button" class="tim-btn tim-btn--texto" data-tim="close">Fechar</button></div>' +
+      '<p class="tim-prefs__link"><a href="' + policy + '" data-tim-policy>Política de Privacidade e Cookies</a></p>' +
+      '</div></div>');
+    document.body.appendChild(banner); document.body.appendChild(dialog);
+    document.addEventListener('click', function (e) {
+      /* Abrir a política fecha as preferências (sem reexibir o banner). */
+      if (e.target.closest('[data-tim-policy]')) {
+        document.getElementById('tim-prefs').hidden = true;
+      }
+      var b = e.target.closest('[data-tim]'); if (!b) return;
+      var a = b.getAttribute('data-tim');
+      if (a === 'accept') { manager.accept(); hideAll(); }
+      if (a === 'reject') { manager.reject(); hideAll(); }
+      if (a === 'prefs' || a === 'open-prefs') openPrefs();
+      if (a === 'save') { manager.savePreferences(document.getElementById('tim-pref-analytics').checked); hideAll(); }
+      if (a === 'close') closePrefs();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !dialog.hidden) closePrefs();
+      if (e.key === 'Tab' && !dialog.hidden) { /* foco contido no diálogo */
+        var f = dialog.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href]');
+        if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
+  }
+  function showBanner() {
+    var b = document.getElementById('tim-banner'); b.hidden = false;
+    document.body.classList.add('tim-banner-aberto');
+    document.documentElement.style.setProperty('--tim-banner-altura', b.offsetHeight + 'px');
+    if (!showBanner._resize) { showBanner._resize = true;
+      window.addEventListener('resize', function () {
+        if (!b.hidden) document.documentElement.style.setProperty(
+          '--tim-banner-altura', b.offsetHeight + 'px'); }); }
+  }
+  function hideAll() {
+    document.getElementById('tim-banner').hidden = true;
+    document.getElementById('tim-prefs').hidden = true;
+    document.body.classList.remove('tim-banner-aberto');
+  }
+  function openPrefs() {
+    lastFocus = document.activeElement;
+    var rec = manager.getRecord();
+    document.getElementById('tim-pref-analytics').checked = !!(rec && rec.analytics);
+    document.getElementById('tim-prefs').hidden = false;
+    document.getElementById('tim-pref-analytics').focus();
+  }
+  function closePrefs() {
+    document.getElementById('tim-prefs').hidden = true;
+    if (!manager.getRecord()) showBanner();
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  return {
+    VERSION: VERSION, createRecord: createRecord, parseRecord: parseRecord,
+    consentSignals: consentSignals, createManager: createManager,
+    init: initBrowser,
+    getManager: function () { return manager; },
+    openPreferences: function () { if (manager) openPrefs(); },
+    closePreferences: function () { var d = document.getElementById('tim-prefs'); if (d) d.hidden = true; },
+    resetForPreview: function () { browserStorage().clear(); location.reload(); },
+    _test: { consentDefault: consentDefault, loadGtmOnce: loadGtmOnce,
+      installClickTracking: installClickTracking, GTM_ID: GTM_ID }
+  };
+});
+
+/* Auto-init no site (script defer): banner + consentimento + cliques. */
+if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+  var timBoot = function () { var sc = document.querySelector('script[src$="assets/tim-analytics.js"]'); var pre = sc ? sc.getAttribute('src').replace('assets/tim-analytics.js', '') : ''; window.TimConsent.init({ policyUrl: pre + 'politica-de-privacidade/' }); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', timBoot);
+  else timBoot();
+}
