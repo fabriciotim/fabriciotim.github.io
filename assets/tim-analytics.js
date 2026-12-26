@@ -203,8 +203,15 @@
       loadAnalytics: opts.loadAnalytics || function () { loadGtmOnce(); },
       deleteAnalyticsCookies: deleteGaCookies,
       onSignals: function (signals, record) {
-        window.dataLayer.push(Object.assign({ event: 'tim_consent_update' }, signals));
+        window.dataLayer = window.dataLayer || [];
+        if (typeof window.gtag !== 'function') {
+          window.gtag = function () { window.dataLayer.push(arguments); };
+        }
+        /* Ordem obrigatória: o consent update entra na fila ANTES do evento,
+           para a verificação analytics_storage da Google Tag já ver o novo
+           estado no disparo do acionador tim_consent_update. */
         if (typeof window.gtag === 'function') window.gtag('consent', 'update', signals);
+        window.dataLayer.push(Object.assign({ event: 'tim_consent_update' }, signals));
         document.documentElement.setAttribute('data-tim-consent',
           record ? (record.analytics ? 'aceito' : 'recusado') : 'pendente');
         if (opts.onChange) opts.onChange(record, signals);
