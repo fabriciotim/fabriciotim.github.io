@@ -333,6 +333,29 @@ section#inicio .hero{align-items:end!important}
  .links.open a.aluno{display:block!important;width:100%!important;margin:12px auto 4px!important;padding:12px 16px!important;text-align:center!important;border:1px solid #80694F!important;border-radius:999px!important;line-height:1.35!important}
  .menu-btn{display:block!important;color:#292929!important;-webkit-text-fill-color:#292929!important}
 }
+</style><style id="correcoes-safari-v2-2026-12-25">
+/* Neutraliza camadas antigas: padding-right:76px e hero 1 coluna !important */
+nav{padding:14px max(24px,calc((100% - 1120px)/2))!important}
+section,main section{padding-left:24px!important;padding-right:24px!important}
+footer{padding-left:24px!important;padding-right:24px!important}
+.wrap{max-width:1120px!important;margin-left:auto!important;margin-right:auto!important}
+section#inicio{padding-bottom:0!important}
+section#inicio .hero{display:grid!important;grid-template-columns:1.1fr .9fr!important;gap:40px!important;align-items:end!important}
+.hero-photo{align-self:end!important;margin:0!important;padding:0!important;line-height:0!important}
+.hero-photo img{display:block!important;width:100%!important;height:auto!important;margin:0!important;vertical-align:bottom!important}
+.ticks{display:none!important}
+@media(max-width:760px){
+ nav{padding:12px 20px!important;position:sticky!important}
+ section,main section{padding-left:20px!important;padding-right:20px!important}
+ section#inicio{padding-bottom:0!important}
+ section#inicio .hero{grid-template-columns:1fr!important;gap:20px!important}
+ .hero-photo{width:66%!important;max-width:300px!important;margin:0 auto!important}
+ nav .links{display:none!important}
+ nav .links.open{display:flex!important;position:absolute!important;top:100%!important;left:0!important;right:0!important;width:100%!important;box-sizing:border-box!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;background:#FAF9F6!important;padding:8px 24px 24px!important;border-bottom:1px solid #E7DFD2!important;box-shadow:0 18px 30px rgba(41,41,41,.12)!important;z-index:30!important}
+ nav .links.open a{display:block!important;padding:13px 0!important;text-align:left!important}
+ nav .links.open a.aluno{width:100%!important;box-sizing:border-box!important;margin:12px 0 4px!important;padding:12px 16px!important;text-align:center!important;border:1px solid #80694F!important;border-radius:999px!important}
+ .menu-btn{display:block!important;color:#292929!important;-webkit-text-fill-color:#292929!important;appearance:none!important;-webkit-appearance:none!important}
+}
 </style></head><body>
 <div class="menu-overlay" onclick="document.querySelector('.links').classList.remove('open');this.classList.remove('open')"></div>
 <nav><a class="brand" href="#inicio" aria-label="Fabrício Tim — início"><svg class="logo" aria-label="tim" xmlns="http://www.w3.org/2000/svg" viewBox="82 104 288 162" width="1152" height="648" role="img" aria-labelledby="title">
@@ -352,7 +375,7 @@ section#inicio .hero{align-items:end!important}
 <h1>Personal Trainer presencial em Belo Horizonte</h1>
 <p>Há mais de 20 anos, desenvolvo treinamentos personalizados para quem busca saúde, estética e alta performance, respeitando os objetivos, a rotina e a individualidade de cada pessoa.</p>
 <a class="btn" href="https://wa.me/5531991623223?text=Ol%C3%A1%2C%20Fabr%C3%ADcio.%20Vim%20pelo%20seu%20site%20e%20gostaria%20de%20saber%20mais%20sobre%20o%20atendimento%20presencial%20em%20Belo%20Horizonte.">Solicitar atendimento presencial</a><a class="btn alt" href="https://wa.me/5531991623223?text=Ol%C3%A1%2C%20Fabr%C3%ADcio.%20Vim%20pelo%20seu%20site%20e%20gostaria%20de%20saber%20mais%20sobre%20a%20consultoria%20online.">Consultoria online</a>
-</div><figure class="hero-photo"><img class="" src="/imagens/fabricio-tim-oficial-provisoria-recorte-674.webp" srcset="/imagens/fabricio-tim-oficial-provisoria-recorte-480.webp 480w, /imagens/fabricio-tim-oficial-provisoria-recorte-674.webp 674w" sizes="(max-width:760px) calc((100vw - 88px) * 0.65), 390px" width="674" height="878" alt="Fabrício Tim, Profissional de Educação Física" loading="eager" fetchpriority="high" decoding="async"></figure>
+</div><figure class="hero-photo"><img class="" src="/imagens/fabricio-tim-oficial-provisoria-recorte-674.webp?v=20261225b" srcset="/imagens/fabricio-tim-oficial-provisoria-recorte-480.webp 480w, /imagens/fabricio-tim-oficial-provisoria-recorte-674.webp?v=20261225b 674w" sizes="(max-width:760px) calc((100vw - 88px) * 0.65), 390px" width="674" height="878" alt="Fabrício Tim, Profissional de Educação Física" loading="eager" fetchpriority="high" decoding="async"></figure>
 </div></section>
 <section id="sobre"><div class="wrap sobre-grid"><div><p class="kicker">Sobre</p><h2>Mais de 20 anos dedicados ao treinamento personalizado.</h2>
 <p>Sou Fabrício Tim, Profissional de Educação Física, com experiência no treinamento personalizado e no esporte de alto rendimento.</p>
