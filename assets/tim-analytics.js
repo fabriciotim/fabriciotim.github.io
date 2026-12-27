@@ -59,19 +59,71 @@
   }
   /* Gerenciador testável: storage/loadAnalytics/deleteAnalyticsCookies injetáveis. */
   function createManager(env) {
-    var record = parseRecord(env.storage.read(), env.now);
+    function nowMs() {
+      var n = typeof env.now === 'function' ? env.now() : env.now;
+      return n ? new Date(n).getTime() : Date.now();
+    }
+    var record = parseRecord(env.storage.read(), nowMs());
     var loaded = false;
+    var syncing = false;
+    function sameRecord(a, b) {
+      if (!a || !b) return a === b;
+      return a.versao === b.versao && a.analytics === b.analytics &&
+        a.registradoEm === b.registradoEm && a.expiraEm === b.expiraEm;
+    }
     function apply() {
       var signals = consentSignals(record);
       if (env.onSignals) env.onSignals(signals, record);
       if (record && record.analytics && !loaded) { loaded = true; env.loadAnalytics(); }
-      if (record && !record.analytics) { loaded = false; if (env.deleteAnalyticsCookies) env.deleteAnalyticsCookies(); }
+      if ((!record || !record.analytics)) { loaded = false; if (env.deleteAnalyticsCookies) env.deleteAnalyticsCookies(); }
       return signals;
     }
     function save(analytics) {
-      record = createRecord(analytics, env.now);
+      record = createRecord(analytics, nowMs());
       env.storage.write(JSON.stringify(record));
-      return apply();
+      var signals = apply();
+      if (env.onRecordChange) env.onRecordChange(record, 'local');
+      return signals;
+    }
+    /* Sincronização entre abas: o cookie é a fonte vigente. Se outra aba
+       aceitou, recusou/revogou, renovou ou limpou o registro, esta aba
+       adota o estado atual antes de medir. A camada de navegador atualiza
+       banner/switch a partir de onRecordChange, sem mover o foco. */
+    function syncFromStorage() {
+      if (syncing) return false;
+      var raw;
+      try { raw = env.storage.read(); } catch (e) { return false; }
+      var stored = parseRecord(raw, nowMs());
+      if (sameRecord(record, stored)) return false;
+      var previous = record;
+      syncing = true;
+      try {
+        record = stored;
+        if (!record) {
+          loaded = false;
+          if (raw && env.storage.clear) env.storage.clear();
+        }
+        apply();
+        if (env.onRecordChange) env.onRecordChange(record, 'sync');
+        if (!record && previous && env.onExpire) env.onExpire('sync');
+      } finally { syncing = false; }
+      return true;
+    }
+    /* Vencimento com a aba aberta/retomada: interrompe a medição
+       (consent denied), limpa _ga* e volta a exigir escolha. Antes,
+       sincroniza para não apagar um reaceite mais novo feito em outra aba. */
+    function checkExpiry() {
+      var previous = record;
+      var changed = syncFromStorage();
+      if (changed && previous && !record) return true;
+      if (!record) return false;
+      if (Date.parse(record.expiraEm) > nowMs()) return false;
+      record = null; loaded = false;
+      if (env.storage.clear) env.storage.clear();
+      apply();
+      if (env.onRecordChange) env.onRecordChange(record, 'expiry');
+      if (env.onExpire) env.onExpire('expiry');
+      return true;
     }
     return {
       init: function () { var s = apply(); return { needsChoice: !record, record: record, signals: s }; },
@@ -80,11 +132,17 @@
       savePreferences: function (analytics) { return save(analytics === true); },
       revoke: function () { return save(false); },
       getRecord: function () { return record; },
+      syncFromStorage: syncFromStorage,
+      checkExpiry: checkExpiry,
       analyticsAllowed: function () { return !!(record && record.analytics); },
       /* Evento categórico por allowlist fechada. Nunca lê href, Click URL,
          Click Text, telefone, mensagem, nome ou e-mail. Valores fora dos
          enums são substituídos; pagina_origem perde query/hash e PII. */
       track: function (name, params) {
+        /* Fecha a janela entre abas mesmo sem focus/visibility/pageshow
+           e sem BroadcastChannel: relê o cookie antes de gerar evento. */
+        syncFromStorage();
+        checkExpiry();
         if (!this.analyticsAllowed()) return null;
         var events = ['whatsapp_click', 'central_click', 'area_aluno_click', 'social_click'];
         if (events.indexOf(name) < 0) return null;
@@ -214,7 +272,65 @@
     });
   }
 
-  var manager = null, lastFocus = null, consentEventFired = false;
+  var manager = null, lastFocus = null, consentEventFired = false, expiryTimer = null;
+  var consentChannel = null;
+  /* Atualiza apenas estado visual; nunca chama focus(). Se as preferências
+     estiverem abertas, o banner aguarda o fechamento (closePrefs o exibe
+     quando não há registro), sem interromper quem usa teclado/leitor. */
+  function syncConsentUi(record) {
+    var sw = document.getElementById('tim-pref-analytics');
+    if (sw) sw.checked = !!(record && record.analytics);
+    var banner = document.getElementById('tim-banner');
+    var prefs = document.getElementById('tim-prefs');
+    if (!banner) return;
+    if (record || (prefs && !prefs.hidden)) {
+      banner.hidden = true;
+      document.body.classList.remove('tim-banner-aberto');
+    } else {
+      showBanner();
+    }
+  }
+  function broadcastConsentChange() {
+    if (!consentChannel) return;
+    try { consentChannel.postMessage({ tipo: 'consentimento-alterado' }); } catch (e) {}
+  }
+  function installConsentChannel() {
+    if (consentChannel || typeof BroadcastChannel === 'undefined') return;
+    try {
+      consentChannel = new BroadcastChannel('tim-consentimento');
+      consentChannel.onmessage = function () {
+        if (!manager) return;
+        manager.syncFromStorage();
+        manager.checkExpiry();
+        scheduleExpiryCheck();
+      };
+    } catch (e) { consentChannel = null; }
+  }
+  function scheduleExpiryCheck() {
+    if (expiryTimer) { clearTimeout(expiryTimer); expiryTimer = null; }
+    var rec = manager && manager.getRecord();
+    if (!rec) return;
+    var diff = Date.parse(rec.expiraEm) - Date.now();
+    if (diff <= 0) { manager.checkExpiry(); return; }
+    expiryTimer = setTimeout(function () {
+      if (manager && !manager.checkExpiry()) scheduleExpiryCheck();
+    }, Math.min(diff + 50, 2147483647));
+  }
+  function installExpiryWatchers() {
+    if (window.__timExpiryWatchers) return;
+    window.__timExpiryWatchers = true;
+    var check = function () {
+      if (!manager) return;
+      manager.syncFromStorage();
+      manager.checkExpiry();
+      scheduleExpiryCheck();
+    };
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') check();
+    });
+    window.addEventListener('focus', check);
+    window.addEventListener('pageshow', check);
+  }
   function isProductionHost() { return typeof location !== 'undefined' && location.hostname === 'fabriciotim.github.io'; }
   function initBrowser(opts) {
     opts = opts || {};
@@ -225,6 +341,22 @@
       storage: browserStorage(),
       loadAnalytics: opts.loadAnalytics || function () { if (isProductionHost()) loadGtmOnce(); else window.__timPreviewAnalyticsLoaded = true; },
       deleteAnalyticsCookies: deleteGaCookies,
+      onRecordChange: function (record, source) {
+        scheduleExpiryCheck();
+        syncConsentUi(record);
+        /* Avisa as outras abas sem transmitir o registro. Mudanças vindas
+           de sincronização não são retransmitidas. */
+        if (source !== 'sync') broadcastConsentChange();
+      },
+      onExpire: function (source) {
+        /* consentEventFired preservado: reaceite não gera page_view duplicado.
+           Vencimento detectado por sincronização não fecha preferências
+           nem move foco nesta aba; syncConsentUi já atualizou switch/banner. */
+        if (source === 'sync') { syncConsentUi(null); return; }
+        var prefs = document.getElementById('tim-prefs');
+        if (prefs && !prefs.hidden) { setBackgroundInert(false); prefs.hidden = true; }
+        showBanner();
+      },
       onSignals: function (signals, record) {
         window.dataLayer = window.dataLayer || [];
         if (typeof window.gtag !== 'function') {
@@ -256,7 +388,10 @@
     window.__timConsentManager = manager;
     buildUi(opts);
     installClickTracking(document, window);
+    installExpiryWatchers();
+    installConsentChannel();
     var state = manager.init();
+    scheduleExpiryCheck();
     if (state.needsChoice) showBanner();
     return manager;
   }
@@ -280,7 +415,7 @@
       '</div></div>');
     var dialog = el(
       '<div id="tim-prefs" class="tim-prefs" hidden><div class="tim-prefs__fundo" data-tim="close"></div>' +
-      '<div class="tim-prefs__caixa" role="dialog" aria-modal="true" aria-labelledby="tim-prefs-titulo" aria-describedby="tim-prefs-descricao">' +
+      '<div class="tim-prefs__caixa" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="tim-prefs-titulo" aria-describedby="tim-prefs-descricao">' +
       '<h2 id="tim-prefs-titulo">Preferências de cookies</h2>' +
       '<p id="tim-prefs-descricao">Você pode rever ou retirar o seu consentimento a qualquer momento, sem custo e sem prejuízo da navegação.</p>' +
       '<div class="tim-pref"><div><strong>Essenciais</strong><span>Funcionamento do site e registro da sua escolha. Sempre ativos.</span></div>' +
@@ -298,6 +433,7 @@
     document.addEventListener('click', function (e) {
       /* Abrir a política fecha as preferências (sem reexibir o banner). */
       if (e.target.closest('[data-tim-policy]')) {
+        setBackgroundInert(false);
         document.getElementById('tim-prefs').hidden = true;
       }
       var b = e.target.closest('[data-tim]'); if (!b) return;
@@ -328,7 +464,16 @@
         if (!b.hidden) document.documentElement.style.setProperty(
           '--tim-banner-altura', b.offsetHeight + 'px'); }); }
   }
+  function setBackgroundInert(on) {
+    var dialog = document.getElementById('tim-prefs');
+    Array.prototype.forEach.call(document.body.children, function (child) {
+      if (child === dialog) return;
+      if (on) { child.setAttribute('inert', ''); child.setAttribute('aria-hidden', 'true'); }
+      else { child.removeAttribute('inert'); child.removeAttribute('aria-hidden'); }
+    });
+  }
   function hideAll() {
+    setBackgroundInert(false);
     document.getElementById('tim-banner').hidden = true;
     document.getElementById('tim-prefs').hidden = true;
     document.body.classList.remove('tim-banner-aberto');
@@ -336,12 +481,17 @@
   }
   function openPrefs() {
     lastFocus = document.activeElement;
+    manager.syncFromStorage();
+    manager.checkExpiry();
+    scheduleExpiryCheck();
     var rec = manager.getRecord();
     document.getElementById('tim-pref-analytics').checked = !!(rec && rec.analytics);
     document.getElementById('tim-prefs').hidden = false;
-    document.getElementById('tim-pref-analytics').focus();
+    setBackgroundInert(true);
+    document.querySelector('.tim-prefs__caixa').focus();
   }
   function closePrefs() {
+    setBackgroundInert(false);
     document.getElementById('tim-prefs').hidden = true;
     if (!manager.getRecord()) showBanner();
     if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -352,6 +502,8 @@
     consentSignals: consentSignals, createManager: createManager,
     init: initBrowser,
     getManager: function () { return manager; },
+    syncFromStorage: function () { return manager ? manager.syncFromStorage() : false; },
+    checkExpiry: function () { return manager ? manager.checkExpiry() : false; },
     openPreferences: function () { if (manager) openPrefs(); },
     closePreferences: function () { var d = document.getElementById('tim-prefs'); if (d) d.hidden = true; },
     resetForPreview: function () { browserStorage().clear(); location.reload(); },

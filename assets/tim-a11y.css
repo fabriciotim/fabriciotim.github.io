@@ -1,0 +1,13 @@
+/* Rodada 1 — acessibilidade (prévia) */
+.skip-link{position:absolute;left:16px;top:-60px;z-index:100;background:#292929;color:#FAF9F6;padding:12px 18px;border-radius:999px;text-decoration:none;font-weight:600}
+.skip-link:focus{top:12px}
+.hero-signature{color:#6E5D49!important}
+nav .links a{display:inline-flex;align-items:center;min-height:44px;padding-top:6px;padding-bottom:6px}
+.menu-btn{min-height:44px;min-width:44px}
+footer a,footer button{display:inline-flex;align-items:center;min-height:44px}
+.tim-btn{min-height:44px}
+.tim-switch{display:inline-flex;align-items:center;min-height:44px;min-width:44px;justify-content:center}
+.cta-intermediario{background:#E7DFD2;border-radius:16px;padding:24px;margin:32px 0}
+.cta-intermediario p{margin-top:0}
+:focus-visible{outline:3px solid #6E5D49;outline-offset:2px}
+.eyebrow{color:#6E5D49!important}
