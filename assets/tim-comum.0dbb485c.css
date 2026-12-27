@@ -1,0 +1,400 @@
+/* Fabrício Tim — CSS comum versionado (etapa 5, prévia)
+   Blocos comuns antes inline nas 6 páginas + consentimento. */
+.author-byline{display:flex;align-items:center;gap:14px;margin:18px 0 4px}.author-thumb{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:0 0 64px;background:#E6DED1}.author-byline p{margin:0}.sobre-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:56px;align-items:center}.sobre-photo{margin:0}.sobre-photo img,.institutional-banner figure img{display:block;width:100%;height:auto;object-fit:cover;background:#E6DED1}.sobre-photo img{aspect-ratio:4/5;object-position:center 28%}.institutional-banner{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.95fr);gap:56px;align-items:center}.institutional-banner figure{margin:0}.institutional-banner figure img{aspect-ratio:4/3;object-position:center 30%}@media(max-width:760px){.sobre-grid,.institutional-banner{grid-template-columns:1fr;gap:32px}.sobre-photo img{aspect-ratio:1/1}.author-thumb{width:56px;height:56px;flex-basis:56px}.sobre-photo,.institutional-banner figure{width:calc(100% - 64px)}}
+/* PADRÃO FOTO DO AUTOR — TIM: opção 1 oficial (Próximo), quadrada original, rosto e ombros, fundo bege #E6DED1. Usar sempre .author-thumb com object-fit:contain e object-position:center; nunca zoom, scale ou recorte adicional. */.author-thumb{display:block;width:64px;height:64px;aspect-ratio:1/1;flex:0 0 64px;border-radius:50%;object-fit:contain;object-position:center;background:#E6DED1}@media(max-width:760px){.author-thumb{width:56px;height:56px;flex-basis:56px}}
+/* TIM — REFERÊNCIAS FOTOGRÁFICAS OFICIAIS CENTRALIZADAS (2026-12-25)
+Autor/perfil: /imagens/fabricio-tim-oficial-provisoria-perfil-*.webp (contain, sem zoom/recorte).
+Institucional: /imagens/fabricio-tim-oficial-provisoria-recorte-*.webp (foto original provisória, sem retoque, corte abaixo dos braços cruzados, ancorada à base).
+Sobre: opção 2 integral, sem object-fit:cover. Proibido enquadramento amplo original, abdômen/lombar, distorção e foto duplicada na mesma seção. */
+.author-thumb{object-fit:contain!important;object-position:center!important;aspect-ratio:1/1!important}
+.sobre-photo img,.institutional-banner figure img{object-fit:contain!important;object-position:center bottom!important;aspect-ratio:auto!important;height:auto!important;max-height:620px;background:#E6DED1}
+.institutional-banner figure{display:flex;justify-content:center}.institutional-banner figure img{width:auto!important;max-width:100%}
+@media(max-width:760px){.sobre-photo,.institutional-banner figure{width:100%!important}.sobre-photo img,.institutional-banner figure img{max-height:520px}}
+
+/* TIM — ANCORAGEM FOTOGRÁFICA OBRIGATÓRIA (2026-12-25)
+Toda fotografia fica ancorada à base inferior da sua seção (fotos institucionais/Sobre/atendimento)
+ou do seu container (miniatura circular no bloco de autoria), sem espaço inferior sob a imagem.
+Respiro inferior pertence apenas à coluna de texto, nunca abaixo da fotografia. */
+figure{margin-bottom:0}
+figure img{display:block;margin-bottom:0}
+.author-byline{align-items:flex-end}
+.author-byline .author-thumb{align-self:flex-end;margin-bottom:0}
+section#sobre{padding-bottom:0}
+#sobre .sobre-grid{align-items:end}
+#sobre .sobre-grid>div:first-child{padding-bottom:64px}
+#sobre figure.sobre-photo{align-self:end;line-height:0}
+section.atendimento-final{padding-bottom:0}
+.atendimento-final .institutional-banner{align-items:end}
+.atendimento-final figure.atendimento-foto{align-self:end;line-height:0}
+@media(min-width:761px) and (max-width:900px){#sobre .sobre-grid>div:first-child{padding-bottom:44px}}
+@media(max-width:760px){#sobre .sobre-grid>div:first-child{padding-bottom:0}}
+
+/* TIM — DIMENSIONAMENTO FOTOGRÁFICO EDITORIAL (2026-12-25)
+Preservar o enquadramento não significa ampliar a fotografia. Foto institucional/Sobre/atendimento:
+mobile limitada a 65% da largura disponível (faixa aprovada 60–70%), centralizada, margens laterais
+generosas e espaço negativo; tablet e desktop proporcionais a 84% da coluna. Foto oficial provisória original, sem retoque
+integral, sem zoom, distorção, abdômen ou lombar; integração ao fundo e ancoragem à base preservadas.
+Miniatura de autor permanece no padrão aprovado (56px mobile / 64px demais). */
+.sobre-photo,.institutional-banner figure{justify-self:center;align-self:end}
+@media(max-width:760px){
+ .sobre-photo,.institutional-banner figure,.atendimento-final figure.atendimento-foto{width:65%!important;max-width:300px;margin-left:auto!important;margin-right:auto!important;justify-self:center;align-self:end}
+ .sobre-photo img,.institutional-banner figure img{width:100%!important;height:auto!important;max-height:none!important}
+}
+@media(min-width:761px){
+ .sobre-photo,.institutional-banner figure,.atendimento-final figure.atendimento-foto{width:84%!important;margin-left:auto!important;margin-right:auto!important;justify-self:center;align-self:end}
+ .sobre-photo img,.institutional-banner figure img{width:100%!important;height:auto!important;max-height:none!important}
+}
+
+/* TIM — AJUSTES FINAIS FOTO OFICIAL PROVISÓRIA (2026-12-25)
+PNG transparente usado diretamente; sem retoque facial. Escala aprovada e ancoragem inferior preservadas.
+Não repetir a fotografia em seções da mesma página: retrato na apresentação, logomarca no encerramento.
+Cabeçalho padronizado com logomarca oficial TIM monocromática. */
+nav .logo{height:34px;width:auto;display:block}
+nav .brand{display:inline-flex;align-items:center;text-decoration:none}
+.atendimento-final .institutional-banner{grid-template-columns:minmax(0,720px)!important;justify-content:center;text-align:center}
+.atendimento-final .atendimento-logo{margin-left:auto;margin-right:auto}
+.atendimento-final h2{margin-left:auto;margin-right:auto}
+.atendimento-final .institutional-banner>div:first-child{padding-bottom:64px!important}
+.author-logo-thumb{width:64px;height:64px;border-radius:50%;background:#E6DED1;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+.author-logo-thumb svg{width:42px;height:auto;display:block}
+@media(max-width:760px){.author-logo-thumb{width:56px;height:56px}.author-logo-thumb svg{width:36px}.atendimento-final .institutional-banner>div:first-child{padding-bottom:56px!important}}
+
+
+/* TIM — AJUSTES FINAIS PRÉ-APROVAÇÃO (2026-12-25)
+Autoria obrigatoriamente com foto de perfil original aprovada, sem retoques;
+coluna mobile simétrica e mais larga que a calha assimétrica anterior;
+cabeçalho opaco/alinhado, logomarca fora do hero e WhatsApp sem sobreposição preservados. */
+.author-byline{align-items:center!important}
+.author-byline .author-thumb{align-self:center!important;margin-bottom:0!important;border-radius:50%!important;object-fit:contain!important;object-position:center!important}
+@media(max-width:1264px){
+  nav{padding-left:56px!important;padding-right:56px!important}
+  nav .links{right:56px!important;padding-right:0!important}
+  section,main section{padding-left:0!important;padding-right:0!important}
+  .wrap{width:min(1120px,calc(100% - 112px))!important;max-width:1120px!important;margin-left:auto!important;margin-right:auto!important}
+  footer{padding-left:56px!important;padding-right:56px!important}
+  .wa-float{width:48px!important;height:48px!important;right:8px!important;bottom:calc(16px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:760px){
+  nav{padding-left:40px!important;padding-right:40px!important}
+  nav .links{right:40px!important}
+  .wrap{width:calc(100% - 80px)!important;max-width:none!important}
+  footer{padding-left:40px!important;padding-right:40px!important}
+  /* Aba lateral de 40×48 px encostada à borda: ocupa somente a margem direita
+     simétrica de 40 px, sem invadir a coluna de conteúdo. */
+  .wa-float{width:40px!important;height:48px!important;right:0!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;border-radius:999px 0 0 999px!important}
+  .wa-float svg{width:22px!important;height:22px!important}
+  h1{font-size:clamp(32px,9vw,38px)!important;line-height:1.08!important;text-wrap:balance}
+  h2{font-size:clamp(26px,7vw,30px)!important;line-height:1.16!important;text-wrap:balance}
+  h3{text-wrap:balance}
+  p,li{text-wrap:pretty}
+  .btn{box-sizing:border-box!important;max-width:100%!important;padding:14px 20px!important;text-align:center!important}
+  .author-byline{gap:12px!important}
+  .author-byline p{font-size:15px!important;line-height:1.45!important}
+  .card{padding:20px!important}
+}
+
+
+/* TIM — AJUSTES FINAIS V3 (2026-12-25)
+WhatsApp flutuante integralmente visível, sem corte nas extremidades,
+com margens seguras e fora da coluna de conteúdo (sem sobreposição).
+Assinatura de autoria com hierarquia nome > credenciais > datas,
+foto de perfil original preservada. Demais melhorias da v2 mantidas. */
+/* Assinatura de autoria — hierarquia visual */
+.author-byline{align-items:center!important}
+.author-byline .author-thumb{align-self:center!important;margin-bottom:0!important;border-radius:50%!important;object-fit:contain!important;object-position:center!important;flex:0 0 auto!important}
+.author-byline .author-meta{margin:0!important;line-height:1.35!important}
+.author-byline .author-name{display:block;font-size:16px;font-weight:650;letter-spacing:.01em;color:#292929}
+.author-byline .author-credentials{display:block;margin-top:2px;font-size:13.5px;font-weight:500;color:#3F3A33}
+.author-byline .author-dates{display:block;margin-top:2px;font-size:12.5px;font-weight:500;letter-spacing:.02em;color:#6E5D49}
+@media(max-width:760px){
+  /* Margens simétricas de 44 px: acomodam o botão integral de 36 px
+     com 4 px de respiro da borda e 4 px da coluna de conteúdo. */
+  nav{padding-left:44px!important;padding-right:44px!important}
+  nav .links{right:44px!important}
+  .wrap{width:calc(100% - 88px)!important;max-width:none!important}
+  footer{padding-left:44px!important;padding-right:44px!important}
+  .wa-float{width:36px!important;height:48px!important;right:4px!important;bottom:calc(16px + env(safe-area-inset-bottom))!important;border-radius:18px!important}
+  .wa-float svg{width:20px!important;height:20px!important}
+  .author-byline{gap:12px!important}
+  .author-byline .author-name{font-size:15.5px}
+  .author-byline .author-credentials{font-size:13px}
+  .author-byline .author-dates{font-size:12px}
+}
+
+
+/* TIM — FINAL COLUNA RESTAURADA + RODAPÉ iPHONE (2026-12-25)
+Aprovados preservados: rodapé minimalista, logomarca de encerramento reduzida,
+Menu grafite Safari/iOS e WhatsApp circular 48×48 (ícone 22, direita 20,
+inferior 24 + safe-area). Coluna/margens: EXATAMENTE as da v3 aprovada
+(mobile 44/302/44 em 390 px) — este bloco não sobrescreve largura de coluna,
+padding horizontal de nav/footer nem tipografia de botões. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+.menu-btn{color:#292929!important;-webkit-text-fill-color:#292929!important;
+  -webkit-appearance:none!important;appearance:none!important;
+  background:transparent!important;font:inherit!important;line-height:1.2!important}
+footer{padding-top:36px!important;padding-bottom:36px!important}
+footer .social{margin:0 auto!important}
+footer .social h2{font-size:10px!important;font-weight:500!important;
+  letter-spacing:.16em!important;color:#6E5D49!important;margin:0 0 12px!important;line-height:1.5!important}
+footer .social-links{gap:24px!important}
+footer .social-links a{gap:6px!important;min-width:54px!important;min-height:44px!important;
+  padding:4px 2px!important;font-size:9.5px!important;letter-spacing:.12em!important;color:#292929!important}
+footer .social-links svg{width:18px!important;height:18px!important}
+footer>p{font-size:13.5px!important;line-height:1.6!important;margin:16px auto 0!important;color:#3F3A33!important}
+footer>p a{color:#7A6248!important}
+.atendimento-final .atendimento-logo{width:min(220px,58%)!important;max-width:220px!important;
+  margin-left:auto!important;margin-right:auto!important}
+.atendimento-final h2{margin-top:20px!important}
+.atendimento-final .institutional-banner>div:first-child{padding-bottom:48px!important}
+.wa-float{width:48px!important;height:48px!important;border-radius:50%!important;
+  aspect-ratio:1/1!important;padding:0!important;box-sizing:border-box!important;flex:none!important;
+  right:max(20px,env(safe-area-inset-right))!important;
+  bottom:calc(24px + env(safe-area-inset-bottom))!important;
+  background:#E7DFD2!important;border:1px solid #80694F!important;
+  box-shadow:0 6px 18px rgba(41,41,41,.18)!important}
+.wa-float svg{width:22px!important;height:22px!important;display:block!important}
+@media(max-width:760px){
+  footer{padding-top:30px!important;padding-bottom:calc(88px + env(safe-area-inset-bottom))!important}
+  footer .social-links{gap:16px!important}
+  .atendimento-final .atendimento-logo{width:min(122px,48%)!important;max-width:122px!important}
+  .atendimento-final h2{margin-top:16px!important}
+  .atendimento-final .institutional-banner>div:first-child{padding-bottom:40px!important}
+}
+
+
+/* TIM — INTEGRAÇÃO FOTOGRÁFICA SEM RECORTE RETANGULAR (2026-12-25)
+Fundo uniforme em toda a seção (branco ou areia, nunca duas cores atrás da
+fotografia). Foto recortada sempre com transparência sobre o fundo da própria
+seção: proibido fundo de imagem divergente que desenhe retângulo/laterais.
+Seção Sobre branca, foto original transparente, centralizada, proporcional
+(65% mobile / 84% coluna), apoiada na base, sem flutuar e sem retoque.
+Alternância cromática entre seções preservada. Componentes aprovados
+(coluna, rodapé, WhatsApp circular, Menu grafite, autoria) intocados. */
+section#sobre{background:#FFFFFF}
+.sobre-photo,.institutional-banner figure{background:transparent!important}
+.sobre-photo img,.institutional-banner figure img{background:transparent!important;
+  object-fit:contain!important;object-position:center bottom!important}
+
+body,button,input,select,textarea{font-family:'Manrope',sans-serif!important}h1,h2,h3{font-weight:700}.kicker,.btn,nav a{font-weight:600}footer .cref{white-space:nowrap}.links .aluno{box-sizing:border-box;margin-bottom:12px}footer .assinatura{color:#E7DFD2!important}@media(max-width:760px){section{padding-top:44px!important;padding-bottom:44px!important}.wrap{gap:24px!important}.links.open{padding-bottom:20px!important}.hero{padding-top:8px!important}.sobre-grid{gap:20px!important}}
+
+.ticks{display:none!important}
+.btn,.btn-primary,.btn-p{background:#292929!important;color:#FAF9F6!important;border-color:#292929!important}
+.btn.alt,.btn-outline,.btn-o{background:transparent!important;color:#292929!important;border:1px solid #292929!important}
+section#inicio{padding-bottom:0!important}
+section#inicio .hero{align-items:end!important}
+.hero-photo{align-self:end!important;margin:0 auto!important;padding:0!important;line-height:0}
+.hero-photo img{display:block!important;margin:0 auto!important;vertical-align:bottom}
+.links .aluno,.links a.aluno{box-sizing:border-box!important;text-align:center!important;justify-content:center!important}
+@media(max-width:760px){
+ section#inicio{padding-bottom:0!important}
+ section#inicio .hero{gap:20px!important}
+ .hero-photo{max-width:66%!important;margin:0 auto!important}
+ .links{display:none}
+ .links.open{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;padding:8px 24px 24px!important}
+ .links.open a{display:block!important;padding:13px 0!important;text-align:left}
+ .links.open a.aluno{display:block!important;width:100%!important;margin:12px auto 4px!important;padding:12px 16px!important;text-align:center!important;border:1px solid #80694F!important;border-radius:999px!important;line-height:1.35!important}
+ .menu-btn{display:block!important;color:#292929!important;-webkit-text-fill-color:#292929!important}
+}
+
+
+/* Neutraliza camadas antigas: padding-right:76px e hero 1 coluna !important */
+nav{padding:14px max(24px,calc((100% - 1120px)/2))!important}
+section,main section{padding-left:24px!important;padding-right:24px!important}
+footer{padding-left:24px!important;padding-right:24px!important}
+.wrap{max-width:1120px!important;margin-left:auto!important;margin-right:auto!important}
+section#inicio{padding-bottom:0!important}
+section#inicio .hero{display:grid!important;grid-template-columns:1.1fr .9fr!important;gap:40px!important;align-items:end!important}
+.hero-photo{align-self:end!important;margin:0!important;padding:0!important;line-height:0!important}
+.hero-photo img{display:block!important;width:100%!important;height:auto!important;margin:0!important;vertical-align:bottom!important}
+.ticks{display:none!important}
+@media(max-width:760px){
+ nav{padding:12px 20px!important;position:sticky!important}
+ section,main section{padding-left:20px!important;padding-right:20px!important}
+ section#inicio{padding-bottom:0!important}
+ section#inicio .hero{grid-template-columns:1fr!important;gap:20px!important}
+ .hero-photo{width:66%!important;max-width:260px!important;margin:0 auto!important}
+ nav .links{display:none!important}
+ nav .links.open{display:flex!important;position:absolute!important;top:100%!important;left:0!important;right:0!important;width:100%!important;box-sizing:border-box!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;background:#FAF9F6!important;padding:8px 24px 24px!important;border-bottom:1px solid #E7DFD2!important;box-shadow:0 18px 30px rgba(41,41,41,.12)!important;z-index:30!important}
+ nav .links.open a{display:block!important;padding:13px 0!important;text-align:left!important}
+ nav .links.open a.aluno{width:100%!important;box-sizing:border-box!important;margin:12px 0 4px!important;padding:12px 16px!important;text-align:center!important;border:1px solid #80694F!important;border-radius:999px!important}
+ .menu-btn{display:block!important;color:#292929!important;-webkit-text-fill-color:#292929!important;appearance:none!important;-webkit-appearance:none!important}
+}
+
+/* Fabrício Tim — banner de cookies COMPACTO (produção preparada, não publicado)
+   Identidade: preto #000 · grafite #292929 · areia #E7DFD2 · off-white #FAF9F6
+   · bronze #80694F · Manrope (herdada do site).
+   Estratégia anti-sobreposição: cartão discreto no canto inferior ESQUERDO.
+   O WhatsApp flutuante (.wa-float, canto inferior direito) NÃO é movido nem
+   redimensionado. No mobile, o banner reserva a coluna do WhatsApp
+   (right:76px = 16px de margem + 48px do botão + 12px de folga). */
+:root{
+  --tim-preto:#000; --tim-grafite:#292929; --tim-areia:#E7DFD2;
+  --tim-off:#FAF9F6; --tim-bronze:#80694F; --tim-linha:#D8CDBB;
+}
+
+/* ---------- Banner compacto ---------- */
+.tim-banner{position:fixed;left:20px;bottom:20px;z-index:60;
+  width:min(364px,calc(100vw - 116px)); /* 116px: nunca invade a coluna do WhatsApp */
+  background:var(--tim-off);color:var(--tim-grafite);
+  border:1px solid var(--tim-linha);border-top:3px solid var(--tim-bronze);
+  border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.18);
+  padding:14px 16px 12px;font-size:13.5px;line-height:1.45}
+.tim-banner[hidden]{display:none}
+.tim-banner__titulo{font-size:15px;font-weight:700;color:var(--tim-preto);margin:0 0 4px}
+.tim-banner p{margin:0}
+.tim-banner__acoes{display:flex;gap:8px;margin-top:12px}
+.tim-banner__acoes .tim-btn{flex:1 1 0}
+.tim-banner__links{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px}
+.tim-banner__links a{color:var(--tim-grafite);text-decoration:underline;
+  text-underline-offset:3px;text-decoration-color:var(--tim-bronze);
+  padding:10px 2px;min-height:40px;display:inline-flex;align-items:center}
+.tim-banner__links a:hover{color:var(--tim-bronze)}
+
+/* Aceitar e Recusar: mesmo tamanho, mesmo estilo (igual destaque) */
+.tim-btn{font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;
+  background:var(--tim-grafite);color:var(--tim-off);
+  border:2px solid var(--tim-grafite);border-radius:999px;
+  padding:10px 16px;min-height:44px}
+.tim-btn:hover{background:var(--tim-preto);border-color:var(--tim-preto)}
+.tim-btn--texto{background:transparent;color:var(--tim-grafite);
+  border-color:transparent;text-decoration:underline;text-underline-offset:3px;
+  text-decoration-color:var(--tim-bronze);min-height:40px;padding:10px 2px;
+  font-size:12.5px}
+.tim-btn--texto:hover{background:var(--tim-areia);border-color:transparent}
+.tim-banner :focus-visible,.tim-prefs :focus-visible,.tim-rodape-links :focus-visible{
+  outline:3px solid var(--tim-bronze);outline-offset:2px;border-radius:4px}
+
+/* Rodapé: links permanentes (política + revogar/rever a qualquer momento).
+   Com o banner aberto, o rodapé ganha respiro para nenhum link ficar atrás dele. */
+.tim-rodape-links{font-size:13px;margin:14px auto 0}
+.tim-rodape-links a{color:inherit;text-decoration:underline;
+  text-underline-offset:3px;text-decoration-color:var(--tim-bronze)}
+.tim-rodape-links button{background:none;border:0;color:inherit;font:inherit;
+  font-weight:600;text-decoration:underline;text-underline-offset:3px;
+  text-decoration-color:var(--tim-bronze);cursor:pointer;padding:6px 2px}
+body.tim-banner-aberto footer{padding-bottom:calc(var(--tim-banner-altura,180px) + 36px)!important}
+
+/* ---------- Preferências (diálogo, sob demanda) ---------- */
+.tim-prefs{position:fixed;inset:0;z-index:70;font-size:14.5px;line-height:1.55;
+  color:var(--tim-grafite)}
+.tim-prefs[hidden]{display:none}
+.tim-prefs__fundo{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.tim-prefs__caixa{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(520px,calc(100vw - 32px));max-height:calc(100dvh - 40px);overflow:auto;
+  background:var(--tim-off);border-radius:16px;border-top:3px solid var(--tim-bronze);
+  padding:24px}
+.tim-prefs__caixa h2{margin:0 0 8px;font-size:20px;color:var(--tim-preto)}
+.tim-prefs__caixa p{margin:0 0 6px}
+.tim-pref{display:flex;justify-content:space-between;align-items:center;gap:18px;
+  background:#fff;border:1px solid var(--tim-linha);border-radius:12px;
+  padding:14px 16px;margin:10px 0}
+.tim-pref span{display:block;font-size:13px;margin-top:2px}
+.tim-switch{flex:0 0 auto;cursor:pointer;position:relative}
+.tim-switch input{position:absolute;opacity:0;width:52px;height:30px;margin:0;cursor:pointer}
+.tim-switch span{display:block;width:52px;height:30px;border-radius:999px;
+  background:#CFC4B2;position:relative;transition:background .2s}
+.tim-switch span::after{content:"";position:absolute;top:3px;left:3px;width:24px;
+  height:24px;border-radius:50%;background:#fff;transition:left .2s}
+.tim-switch input:checked+span{background:var(--tim-grafite)}
+.tim-switch input:checked+span::after{left:25px}
+.tim-switch input:focus-visible+span{outline:3px solid var(--tim-bronze);outline-offset:2px}
+.tim-switch input:disabled{cursor:not-allowed}
+.tim-prefs__acoes{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px}
+.tim-prefs__link{font-size:13.5px;margin:12px 0 0}
+.tim-prefs__link a{color:var(--tim-grafite);text-decoration:underline;
+  text-underline-offset:3px;text-decoration-color:var(--tim-bronze)}
+
+/* ---------- Página da política (conferência) ---------- */
+.tim-politica{max-width:820px;margin:0 auto;padding:48px 24px 8px;
+  color:var(--tim-grafite);line-height:1.65;font-size:16px}
+.tim-politica h1{font-size:clamp(28px,4.5vw,40px);line-height:1.15;color:var(--tim-preto)}
+.tim-politica h2{font-size:21px;margin-top:36px;color:var(--tim-preto)}
+.tim-politica a{color:var(--tim-grafite);text-decoration:underline;
+  text-underline-offset:3px;text-decoration-color:var(--tim-bronze)}
+.tim-politica .aviso{border:1px solid var(--tim-bronze);background:#fff;
+  border-radius:12px;padding:14px 18px;font-size:14.5px}
+.tim-politica .tabela{overflow-x:auto;margin:16px 0}
+.tim-politica table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+.tim-politica th,.tim-politica td{border:1px solid var(--tim-linha);padding:10px 12px;
+  text-align:left;vertical-align:top}
+.tim-politica th{background:#E6DED1;color:var(--tim-preto)}
+
+/* ---------- Mobile: ainda mais discreto, WhatsApp intocado ---------- */
+@media (max-width:760px){
+  .tim-banner{left:12px;bottom:12px;
+    /* reserva a coluna do WhatsApp: 16 (margem) + 48 (botão) + 12 (folga) */
+    width:auto;right:80px; /* WA: margem 20 + 48 + folga 12 */max-width:364px;
+    padding:12px 14px 10px;font-size:13px;border-radius:12px}
+  .tim-banner__titulo{font-size:14px}
+  .tim-banner__acoes{margin-top:10px}
+  .tim-prefs__caixa{padding:20px 18px}
+  .tim-prefs__acoes{grid-template-columns:1fr}
+  .tim-politica{padding:36px 20px 8px}
+}
+@media (prefers-reduced-motion:reduce){
+  .tim-switch span,.tim-switch span::after{transition:none}
+}
+
+/* O CSS de produção define p/h2 globais (inclusive h2 !important no mobile);
+   estes escopos garantem o tamanho compacto sem tocar no restante do site. */
+.tim-banner__titulo{font-size:15px!important;line-height:1.3!important;margin:0 0 4px!important}
+.tim-banner p{font-size:13.5px!important;line-height:1.45!important;margin:0!important;max-width:none!important;color:var(--tim-grafite)!important}
+.tim-prefs h2{font-size:20px!important;line-height:1.25!important;margin:0 0 8px!important}
+.tim-prefs p{font-size:14.5px!important;line-height:1.55!important;max-width:none!important;color:var(--tim-grafite)!important}
+.tim-politica h1{font-size:clamp(28px,4.5vw,40px)!important}
+.tim-politica h2{font-size:21px!important;line-height:1.3!important}
+.tim-politica p,.tim-politica li{font-size:16px!important;line-height:1.65!important;max-width:none!important;color:var(--tim-grafite)!important}
+@media (max-width:760px){
+  .tim-banner__titulo{font-size:14px!important}
+  .tim-banner p{font-size:13px!important}
+}
+
+/* Alturas fechadas (o CSS de produção também estiliza button/a globais) */
+.tim-banner__acoes .tim-btn,.tim-prefs__acoes .tim-btn{height:44px;padding:0 16px}
+.tim-banner__links a,.tim-banner__links .tim-btn--texto{min-height:44px;padding:10px 2px}
+
+/* Etapas 1–3 (prévia) — banner confortável em 320 px */
+@media (max-width:380px){
+  .tim-banner{left:8px;right:72px;bottom:8px;padding:10px 12px 8px}
+  .tim-banner__acoes .tim-btn{padding:0 8px;font-size:13px}
+  .tim-banner__links{flex-wrap:wrap}
+}
+
+.tim-switch span{border:2px solid #6E5D49;box-sizing:border-box}
+.tim-switch input:checked+span{border-color:var(--tim-grafite)}
+details summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.btn,.tim-btn{height:auto;min-height:44px}
+@media (forced-colors:active){
+ .tim-switch span{border:2px solid ButtonText}
+ .tim-switch input:checked+span{background:Highlight}
+ .tim-switch input:checked+span::after{background:HighlightText}
+ a,button{forced-color-adjust:auto}
+}
+
+/* Lote acessibilidade (prévia) — banner compacto em telas <=360px:
+   mesma identidade e textos, alvos de 44px preservados. */
+@media (max-width:360px){
+  .tim-banner{left:8px;right:72px;bottom:8px;padding:8px 10px 6px;border-radius:12px}
+  .tim-banner__titulo{font-size:13.5px!important;margin:0 0 2px!important}
+  .tim-banner p{font-size:12.5px!important;line-height:1.35!important}
+  .tim-banner__acoes{margin-top:8px;gap:6px}
+  .tim-banner__acoes .tim-btn{min-height:44px;padding:0 8px;font-size:13px}
+  .tim-banner__links{margin-top:2px;gap:4px;flex-wrap:nowrap;white-space:nowrap;font-size:12px}
+  .tim-banner__links a,.tim-banner__links .tim-btn--texto{min-height:44px;padding:10px 2px;font-size:12px}
+}
+
+/* Composição institucional oficial de encerramento (Manual homologado 2026-12-27):
+   logomarca vetorial original grafite + assinatura bronze, fundo areia de referência.
+   Componente compartilhado: futuras páginas clones que reutilizarem a seção
+   .atendimento-final com .tim-composicao-institucional incorporam o padrão. */
+section.atendimento-final{background:#E6DED1}
+.tim-composicao-institucional{width:min(340px,100%);margin:0 auto;text-align:center}
+.tim-composicao-institucional .atendimento-logo{width:100%!important;max-width:340px!important;margin:0 auto}
+.tim-composicao-institucional .atendimento-logo svg{display:block;width:100%;height:auto}
+.tim-assinatura-institucional{display:flex;justify-content:space-between;align-items:baseline;width:100%;margin:14px 0 0;padding:0;color:#80694F;font-family:Manrope,sans-serif;font-weight:500;font-size:13.5px;line-height:1.4;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
+@media(max-width:760px){
+ .tim-composicao-institucional{width:min(260px,84vw)}
+ .tim-composicao-institucional .atendimento-logo{max-width:260px!important}
+ .tim-assinatura-institucional{font-size:10.5px;letter-spacing:.1em;margin-top:12px}
+}
