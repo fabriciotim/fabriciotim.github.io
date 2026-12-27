@@ -429,7 +429,12 @@
       '<button type="button" class="tim-btn tim-btn--texto" data-tim="close">Fechar</button></div>' +
       '<p class="tim-prefs__link"><a href="' + policy + '" data-tim-policy>Política de Privacidade e Cookies</a></p>' +
       '</div></div>');
-    document.body.appendChild(banner); document.body.appendChild(dialog);
+    /* Banner cedo no DOM (logo após o skip link): o teclado o alcança sem
+       atravessar a página. Inserir não move o foco. O diálogo fica no fim. */
+    var skip = document.querySelector('.skip-link');
+    if (skip && skip.parentNode === document.body) skip.after(banner);
+    else document.body.insertBefore(banner, document.body.firstChild);
+    document.body.appendChild(dialog);
     document.addEventListener('click', function (e) {
       /* Abrir a política fecha as preferências (sem reexibir o banner). */
       if (e.target.closest('[data-tim-policy]')) {
@@ -472,12 +477,26 @@
       else { child.removeAttribute('inert'); child.removeAttribute('aria-hidden'); }
     });
   }
+  /* Retorno de foco estável: volta ao elemento que abriu as preferências
+     somente se ele seguir visível; se ele ficou oculto (ex.: botão do banner
+     após salvar) ou nunca recebeu foco (clique no Safari), vai ao botão
+     "Preferências de cookies" do rodapé, sem rolar a página. */
+  function restoreFocus() {
+    var target = lastFocus;
+    var usable = target && target.focus && document.contains(target) &&
+      !target.closest('[hidden]') && target.getClientRects().length > 0;
+    if (!usable) target = document.querySelector('footer [data-tim="open-prefs"]');
+    if (target && target.focus) {
+      try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); }
+    }
+    lastFocus = null;
+  }
   function hideAll() {
     setBackgroundInert(false);
     document.getElementById('tim-banner').hidden = true;
     document.getElementById('tim-prefs').hidden = true;
     document.body.classList.remove('tim-banner-aberto');
-    if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
+    restoreFocus();
   }
   function openPrefs() {
     lastFocus = document.activeElement;
@@ -494,7 +513,7 @@
     setBackgroundInert(false);
     document.getElementById('tim-prefs').hidden = true;
     if (!manager.getRecord()) showBanner();
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    restoreFocus();
   }
   return {
     VERSION: VERSION, createRecord: createRecord, parseRecord: parseRecord,

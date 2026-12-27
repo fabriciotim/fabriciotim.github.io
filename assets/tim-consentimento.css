@@ -129,4 +129,11 @@ body.tim-banner-aberto footer{padding-bottom:calc(var(--tim-banner-altura,180px)
 
 /* Alturas fechadas (o CSS de produção também estiliza button/a globais) */
 .tim-banner__acoes .tim-btn,.tim-prefs__acoes .tim-btn{height:44px;padding:0 16px}
-.tim-banner__links a,.tim-banner__links .tim-btn--texto{min-height:36px;padding:6px 2px}
+.tim-banner__links a,.tim-banner__links .tim-btn--texto{min-height:44px;padding:10px 2px}
+
+/* Etapas 1–3 (prévia) — banner confortável em 320 px */
+@media (max-width:380px){
+  .tim-banner{left:8px;right:72px;bottom:8px;padding:10px 12px 8px}
+  .tim-banner__acoes .tim-btn{padding:0 8px;font-size:13px}
+  .tim-banner__links{flex-wrap:wrap}
+}
