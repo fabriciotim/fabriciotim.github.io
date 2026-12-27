@@ -6,10 +6,11 @@
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <meta http-equiv="refresh" content="0;url=/?utm_source=threads&amp;utm_medium=bio&amp;utm_campaign=perfil">
 <script>
-(function(){var p=new URLSearchParams(location.search);
-p.set('utm_source','threads');p.set('utm_medium','bio');
-if(!p.has('utm_campaign'))p.set('utm_campaign','perfil');
-location.replace('/?'+p.toString()+location.hash);})();
+(function(){var p=new URLSearchParams(location.search),o=new URLSearchParams();
+['utm_source','utm_medium','utm_campaign','utm_term','utm_content'].forEach(function(k){var v=p.get(k);if(v&&/^[A-Za-z0-9._~%+\-]{1,100}$/.test(v)&&(v.match(/\d/g)||[]).length<8)o.set(k,v);});
+o.set('utm_source','threads');o.set('utm_medium','bio');
+if(!o.has('utm_campaign'))o.set('utm_campaign','perfil');
+location.replace('/?'+o.toString());})();
 </script>
 <style>
 body{margin:0;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:#FAF9F6;color:#292929;font-family:'Manrope',-apple-system,'Segoe UI',sans-serif;text-align:center;padding:24px}
