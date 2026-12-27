@@ -101,12 +101,13 @@
         var clean = {
           pagina_origem: path,
           local_botao: pick(params.local_botao,
-            ['hero', 'secao_atendimento', 'rodape', 'flutuante', 'artigo', 'menu', 'geral'], 'geral')
+            ['hero', 'secao_atendimento', 'cta_final', 'central', 'rodape', 'flutuante', 'artigo', 'menu', 'geral'], 'geral')
         };
         if (name === 'whatsapp_click') {
           clean.modalidade = pick(params.modalidade,
             ['presencial', 'online', 'geral'], 'geral');
-          clean.link_host = pick(params.link_host, ['wa.me', 'api.whatsapp.com'], 'wa.me');
+          clean.link_host = pick(params.link_host, ['wa.me', 'api.whatsapp.com'], null);
+          if (!clean.link_host) return null;
         }
         if (name === 'social_click') {
           clean.rede = pick(params.rede, ['instagram', 'facebook', 'threads'], null);
@@ -157,13 +158,15 @@
     return true;
   }
   var clickListenerInstalled = false;
+  var handledClickEvents = typeof WeakSet !== 'undefined' ? new WeakSet() : null;
   function installClickTracking(doc, win) {
     doc = doc || document; win = win || window;
-    if (clickListenerInstalled) return false;
-    clickListenerInstalled = true;
+    if (clickListenerInstalled || win.__timClickTrackingInstalled) return false;
+    clickListenerInstalled = true; win.__timClickTrackingInstalled = true;
     var names = { whatsapp: 'whatsapp_click', central: 'central_click',
       area_aluno: 'area_aluno_click', social: 'social_click' };
     doc.addEventListener('click', function (e) {
+      if (handledClickEvents) { if (handledClickEvents.has(e)) return; handledClickEvents.add(e); }
       var a = e.target && e.target.closest ? e.target.closest('[data-track]') : null;
       if (!a || !manager) return;
       var name = names[a.getAttribute('data-track')];
@@ -212,14 +215,15 @@
   }
 
   var manager = null, lastFocus = null, consentEventFired = false;
+  function isProductionHost() { return typeof location !== 'undefined' && location.hostname === 'fabriciotim.github.io'; }
   function initBrowser(opts) {
     opts = opts || {};
-    if (manager) return manager;
+    if (manager || window.__timConsentManager) { manager = manager || window.__timConsentManager; return manager; }
     consentDefault(window);
     window.dataLayer = window.dataLayer || [];
     manager = createManager({
       storage: browserStorage(),
-      loadAnalytics: opts.loadAnalytics || function () { loadGtmOnce(); },
+      loadAnalytics: opts.loadAnalytics || function () { if (isProductionHost()) loadGtmOnce(); else window.__timPreviewAnalyticsLoaded = true; },
       deleteAnalyticsCookies: deleteGaCookies,
       onSignals: function (signals, record) {
         window.dataLayer = window.dataLayer || [];
@@ -247,8 +251,9 @@
           record ? (record.analytics ? 'aceito' : 'recusado') : 'pendente');
         if (opts.onChange) opts.onChange(record, signals);
       },
-      onEvent: opts.onEvent || function (ev) { window.dataLayer.push(ev); }
+      onEvent: opts.onEvent || function (ev) { if (isProductionHost()) window.dataLayer.push(ev); else { window.__timPreviewEvents = window.__timPreviewEvents || []; window.__timPreviewEvents.push(ev); } }
     });
+    window.__timConsentManager = manager;
     buildUi(opts);
     installClickTracking(document, window);
     var state = manager.init();
@@ -269,15 +274,15 @@
       '<button type="button" class="tim-btn" data-tim="reject">Recusar</button>' +
       '</div>' +
       '<div class="tim-banner__links">' +
-      '<button type="button" class="tim-btn tim-btn--texto" data-tim="prefs">Preferências</button>' +
+      '<button type="button" class="tim-btn tim-btn--texto" data-tim="prefs" aria-haspopup="dialog" aria-controls="tim-prefs">Preferências</button>' +
       '<span aria-hidden="true">·</span>' +
       '<a href="' + policy + '" data-tim-policy>Política de Privacidade</a>' +
       '</div></div>');
     var dialog = el(
       '<div id="tim-prefs" class="tim-prefs" hidden><div class="tim-prefs__fundo" data-tim="close"></div>' +
-      '<div class="tim-prefs__caixa" role="dialog" aria-modal="true" aria-labelledby="tim-prefs-titulo">' +
+      '<div class="tim-prefs__caixa" role="dialog" aria-modal="true" aria-labelledby="tim-prefs-titulo" aria-describedby="tim-prefs-descricao">' +
       '<h2 id="tim-prefs-titulo">Preferências de cookies</h2>' +
-      '<p>Você pode rever ou retirar o seu consentimento a qualquer momento, sem custo e sem prejuízo da navegação.</p>' +
+      '<p id="tim-prefs-descricao">Você pode rever ou retirar o seu consentimento a qualquer momento, sem custo e sem prejuízo da navegação.</p>' +
       '<div class="tim-pref"><div><strong>Essenciais</strong><span>Funcionamento do site e registro da sua escolha. Sempre ativos.</span></div>' +
       '<label class="tim-switch"><input type="checkbox" checked disabled aria-label="Cookies essenciais, sempre ativos"><span></span></label></div>' +
       '<div class="tim-pref"><div><strong>Medição (analytics)</strong><span>Google Analytics: visitas, páginas e cliques categóricos. Desligado por padrão.</span></div>' +
@@ -299,7 +304,7 @@
       var a = b.getAttribute('data-tim');
       if (a === 'accept') { manager.accept(); hideAll(); }
       if (a === 'reject') { manager.reject(); hideAll(); }
-      if (a === 'prefs' || a === 'open-prefs') openPrefs();
+      if (a === 'prefs' || a === 'open-prefs') { lastFocus = b; openPrefs(); }
       if (a === 'save') { manager.savePreferences(document.getElementById('tim-pref-analytics').checked); hideAll(); }
       if (a === 'close') closePrefs();
     });
@@ -327,6 +332,7 @@
     document.getElementById('tim-banner').hidden = true;
     document.getElementById('tim-prefs').hidden = true;
     document.body.classList.remove('tim-banner-aberto');
+    if (lastFocus && lastFocus.focus && document.contains(lastFocus)) lastFocus.focus();
   }
   function openPrefs() {
     lastFocus = document.activeElement;
