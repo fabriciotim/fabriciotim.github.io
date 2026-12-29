@@ -1,4 +1,4 @@
-/* Fabrício Tim — consentimento + GTM (produção preparada, NÃO publicado)
+/* Fabrício Tim — consentimento + GTM (publicado em produção)
    GTM só é injetado após aceite; sem noscript; GA4 vive no contêiner.
    Consent mode básico: analytics só carrega após aceite expresso.
    Publicidade/remarketing: sempre negados. Nenhum dado pessoal em eventos. */
