@@ -1,0 +1,34 @@
+/* Elementos flutuantes de atendimento (29/12/2026)
+   Causa: a camada da evolução ocultava .wa-float em todas as larguras.
+   Correção homologada: botão restaurado só no desktop; no mobile permanece
+   exclusivamente a barra Presencial/Online, sem duplicidade. */
+@media(min-width:901px){
+  .wa-float{display:flex!important;position:fixed;right:max(20px,env(safe-area-inset-right));
+    bottom:calc(20px + env(safe-area-inset-bottom));z-index:55;width:48px;height:48px;
+    border-radius:50%;background:#E7DFD2;border:1px solid #80694F;color:#292929;
+    align-items:center;justify-content:center;text-decoration:none;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);transition:bottom .25s ease,transform .2s ease}
+  .wa-float svg{width:22px;height:22px;display:block}
+  .wa-float:hover{transform:translateY(-2px)}
+  .wa-float:focus-visible{outline:3px solid #80694F;outline-offset:3px}
+  /* Sem sobreposição com o banner: ele é limitado a min(364px,100vw-116px)
+     à esquerda, reservando a coluna do botão à direita. */
+}
+@media(max-width:900px){
+  .wa-float{display:none!important}
+  .barra-fixa-r3 a:focus-visible{outline:3px solid #80694F;outline-offset:2px}
+}
+@media(prefers-reduced-motion:reduce){.wa-float{transition:none}}
+/* Achado da auditoria: a camada da evolução também ocultava o banner real
+   de consentimento e o diálogo de preferências (.tim-banner,#tim-prefs).
+   Restauração homologada, respeitando o atributo hidden do gerenciador. */
+.tim-banner:not([hidden]){display:block!important}
+#tim-prefs:not([hidden]){display:block!important}
+/* Banner no padrão homologado na rodada 4: grafite, texto off-white,
+   Aceitar/Recusar equivalentes. */
+.tim-banner{background:#292929!important;color:#FAF9F6!important;border-color:#292929!important;border-radius:16px}
+.tim-banner__titulo{color:#FAF9F6!important}
+.tim-banner .tim-btn{background:#FAF9F6;color:#292929;border-color:#FAF9F6}
+.tim-banner .tim-btn--texto{background:transparent;color:#E7DFD2;border-color:transparent}
+.tim-banner__links a{color:#E7DFD2}
+.tim-banner p,.tim-banner strong{color:#FAF9F6!important}
